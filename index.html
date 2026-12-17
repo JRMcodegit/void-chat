@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131b">
-  <meta name="description" content="VOID — chat anônimo P2P, sem contas e sem armazenamento de mensagens.">
+  <meta name="description" content="VOID — anonymous P2P chat, with no accounts and no message storage.">
   <title>VOID — Anonymous P2P Chat</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
@@ -12,124 +12,124 @@
 <body>
   <div class="shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="VOID início">
+      <a class="brand" href="#" aria-label="VOID home">
         <span class="brand-mark">V</span>
         <span><strong>VOID</strong><small>ANONYMOUS P2P CHAT</small></span>
       </a>
       <div class="status-wrap">
         <span id="statusDot" class="status-dot"></span>
-        <span id="connectionStatus" aria-live="polite">Desconectado</span>
+        <span id="connectionStatus" aria-live="polite">Disconnected</span>
       </div>
     </header>
 
     <main>
       <section class="intro">
-        <div class="eyebrow"><span></span> SEM CONTAS · SEM SERVIDOR · SEM HISTÓRICO</div>
-        <h1>Converse sem deixar<br><em>rastros no aplicativo.</em></h1>
-        <p>Uma conexão direta entre dois navegadores. Suas mensagens ficam apenas na memória desta página.</p>
+        <div class="eyebrow"><span></span> NO ACCOUNTS · NO SERVER · NO MESSAGE HISTORY</div>
+        <h1>Talk without leaving<br><em>traces in the app.</em></h1>
+        <p>A direct connection between two browsers. Your messages stay only in this page’s memory.</p>
       </section>
 
       <section class="connection-card panel">
         <div class="section-heading">
           <div>
-            <span class="step-label">01 / CONEXÃO</span>
-            <h2>Estabelecer conexão</h2>
+            <span class="step-label">01 / CONNECTION</span>
+            <h2>Connect with someone</h2>
           </div>
           <span class="protocol-tag">WEBRTC · P2P</span>
         </div>
 
-        <div class="role-tabs" role="tablist" aria-label="Papel na conexão">
-          <button class="role-tab active" id="initiatorTab" role="tab" aria-selected="true">Iniciar conversa</button>
-          <button class="role-tab" id="responderTab" role="tab" aria-selected="false">Entrar em conversa</button>
+        <div class="role-tabs" role="tablist" aria-label="Connection role">
+          <button class="role-tab active" id="initiatorTab" role="tab" aria-selected="true">Start a conversation</button>
+          <button class="role-tab" id="responderTab" role="tab" aria-selected="false">Join a conversation</button>
         </div>
 
         <div id="initiatorPanel" class="role-panel">
           <div class="instruction">
             <span class="number">A</span>
-            <div><strong>Crie um convite</strong><p>Gere uma oferta e envie o código completo à outra pessoa por um canal separado.</p></div>
+            <div><strong>Create an invitation</strong><p>Generate an offer and send the complete code to the other person through a separate channel.</p></div>
           </div>
-          <button id="createOfferBtn" class="button button-primary">Gerar convite <span>↗</span></button>
-          <label for="offerOutput">SEU CONVITE</label>
-          <textarea id="offerOutput" class="code-area" rows="5" readonly placeholder="O convite aparecerá aqui..."></textarea>
-          <button id="copyOfferBtn" class="button button-secondary" disabled>Copiar convite</button>
+          <button id="createOfferBtn" class="button button-primary">Generate invitation <span>↗</span></button>
+          <label for="offerOutput">YOUR INVITATION</label>
+          <textarea id="offerOutput" class="code-area" rows="5" readonly placeholder="Your invitation will appear here..."></textarea>
+          <button id="copyOfferBtn" class="button button-secondary" disabled>Copy invitation</button>
 
-          <div class="divider"><span>DEPOIS</span></div>
-          <label for="answerInput">RESPOSTA RECEBIDA</label>
-          <textarea id="answerInput" class="code-area" rows="4" placeholder="Cole aqui a resposta recebida..."></textarea>
-          <button id="acceptAnswerBtn" class="button button-primary" disabled>Conectar</button>
+          <div class="divider"><span>THEN</span></div>
+          <label for="answerInput">RECEIVED RESPONSE</label>
+          <textarea id="answerInput" class="code-area" rows="4" placeholder="Paste the response you received..."></textarea>
+          <button id="acceptAnswerBtn" class="button button-primary" disabled>Connect</button>
         </div>
 
         <div id="responderPanel" class="role-panel hidden">
           <div class="instruction">
             <span class="number">B</span>
-            <div><strong>Use o convite recebido</strong><p>Cole a oferta enviada pela outra pessoa. Seu navegador criará uma resposta.</p></div>
+            <div><strong>Use the invitation you received</strong><p>Paste the offer sent by the other person. Your browser will create a response.</p></div>
           </div>
-          <label for="offerInput">CONVITE RECEBIDO</label>
-          <textarea id="offerInput" class="code-area" rows="5" placeholder="Cole aqui o convite completo..."></textarea>
-          <button id="createAnswerBtn" class="button button-primary">Gerar resposta</button>
-          <label for="answerOutput">SUA RESPOSTA</label>
-          <textarea id="answerOutput" class="code-area" rows="5" readonly placeholder="A resposta aparecerá aqui..."></textarea>
-          <button id="copyAnswerBtn" class="button button-secondary" disabled>Copiar resposta</button>
+          <label for="offerInput">RECEIVED INVITATION</label>
+          <textarea id="offerInput" class="code-area" rows="5" placeholder="Paste the complete invitation here..."></textarea>
+          <button id="createAnswerBtn" class="button button-primary">Generate response</button>
+          <label for="answerOutput">YOUR RESPONSE</label>
+          <textarea id="answerOutput" class="code-area" rows="5" readonly placeholder="Your response will appear here..."></textarea>
+          <button id="copyAnswerBtn" class="button button-secondary" disabled>Copy response</button>
         </div>
 
         <div id="errorBox" class="error-box hidden" role="alert"></div>
-        <div class="connection-note"><span>i</span><p>Não usamos STUN nem TURN. Isso reduz dependências, mas algumas redes e operadoras podem impedir a conexão direta.</p></div>
+        <div class="connection-note"><span>i</span><p>No STUN or TURN servers are used. This reduces dependencies, but some networks and internet providers may block direct connections.</p></div>
       </section>
 
       <section class="fingerprint-card panel">
         <div class="section-heading">
-          <div><span class="step-label">02 / AUTENTICIDADE</span><h2>Verifique a conexão</h2></div>
+          <div><span class="step-label">02 / AUTHENTICITY</span><h2>Verify the connection</h2></div>
           <span class="lock-icon">⌑</span>
         </div>
-        <p class="muted">Antes de conversar, compare sua impressão digital com a impressão digital local da outra pessoa usando um canal independente (por exemplo, uma chamada de voz).</p>
+        <p class="muted">Before chatting, compare your peer’s fingerprint with the fingerprint they see on their own device. Use an independent channel, such as a voice call.</p>
         <div class="fingerprint-block">
-          <label>SUA IMPRESSÃO DIGITAL</label>
-          <code id="localFingerprint">Disponível após gerar o convite ou resposta.</code>
-          <button id="copyFingerprintBtn" class="text-button" disabled>Copiar impressão digital</button>
+          <label>YOUR FINGERPRINT</label>
+          <code id="localFingerprint">Available after you create an invitation or response.</code>
+          <button id="copyFingerprintBtn" class="text-button" disabled>Copy fingerprint</button>
         </div>
         <div class="fingerprint-block">
-          <label>IMPRESSÃO DIGITAL DO OUTRO PARTICIPANTE</label>
-          <code id="remoteFingerprint">Disponível após importar o código da outra pessoa.</code>
+          <label>YOUR PEER’S FINGERPRINT</label>
+          <code id="remoteFingerprint">Available after you import the other person’s code.</code>
         </div>
         <label class="verify-check">
           <input type="checkbox" id="verifyCheck" disabled>
-          <span>Comparei as impressões digitais por um canal independente.</span>
+          <span>I compared the fingerprints through an independent channel.</span>
         </label>
-        <p class="tiny-warning">A verificação é manual. Sem ela, não há garantia contra um intermediário que tenha substituído os códigos durante a troca.</p>
+        <p class="tiny-warning">Verification is manual. Without it, there is no protection against an intermediary replacing the codes while they are being exchanged.</p>
       </section>
 
       <section class="chat-card panel">
         <div class="section-heading">
-          <div><span class="step-label">03 / CONVERSA</span><h2>Mensagens</h2></div>
-          <span id="memoryLabel" class="memory-tag">● SOMENTE MEMÓRIA</span>
+          <div><span class="step-label">03 / CHAT</span><h2>Messages</h2></div>
+          <span id="memoryLabel" class="memory-tag">● MEMORY ONLY</span>
         </div>
         <div class="chat-meta">
-          <span>Você está como <strong id="nickname">Visitante</strong></span>
-          <span id="peerState">Aguardando conexão</span>
+          <span>You are <strong id="nickname">Guest</strong></span>
+          <span id="peerState">Waiting for connection</span>
         </div>
         <div id="messages" class="messages" aria-live="polite">
-          <div class="empty-state"><span>◇</span><strong>Nenhuma mensagem ainda</strong><p>Estabeleça uma conexão para começar.</p></div>
+          <div class="empty-state"><span>◇</span><strong>No messages yet</strong><p>Connect with someone to start chatting.</p></div>
         </div>
         <form id="messageForm" class="composer">
-          <input id="messageInput" type="text" maxlength="4000" placeholder="Aguardando conexão..." autocomplete="off" disabled>
-          <button id="sendBtn" type="submit" aria-label="Enviar mensagem" disabled>↑</button>
+          <input id="messageInput" type="text" maxlength="4000" placeholder="Waiting for connection..." autocomplete="off" disabled>
+          <button id="sendBtn" type="submit" aria-label="Send message" disabled>↑</button>
         </form>
         <div class="chat-footer">
-          <span>Até 4.000 caracteres por mensagem</span>
-          <button id="clearBtn" class="text-button">Limpar conversa</button>
+          <span>Up to 4,000 characters per message</span>
+          <button id="clearBtn" class="text-button">Clear chat</button>
         </div>
       </section>
 
       <section class="privacy-strip">
-        <div><span class="privacy-icon">◈</span><strong>Sem persistência</strong><small>Mensagens desaparecem ao fechar ou recarregar a página.</small></div>
-        <div><span class="privacy-icon">↔</span><strong>Canal direto</strong><small>Mensagens não passam por um servidor de chat.</small></div>
-        <div><span class="privacy-icon">⌑</span><strong>Criptografia WebRTC</strong><small>O DataChannel usa DTLS no transporte.</small></div>
+        <div><span class="privacy-icon">◈</span><strong>No persistent storage</strong><small>Messages disappear when you close or reload the page.</small></div>
+        <div><span class="privacy-icon">↔</span><strong>Direct connection</strong><small>Chat messages do not pass through a chat server.</small></div>
+        <div><span class="privacy-icon">⌑</span><strong>WebRTC encryption</strong><small>The DataChannel uses DTLS for transport encryption.</small></div>
       </section>
     </main>
 
     <footer>
-      <span>VOID CHAT <span class="footer-sep">/</span> PROTÓTIPO P2P</span>
-      <span>Feito com HTML, CSS e JavaScript.</span>
+      <span>VOID CHAT <span class="footer-sep">/</span> P2P PROTOTYPE</span>
+      <span>Built with HTML, CSS and JavaScript.</span>
     </footer>
   </div>
 </body>

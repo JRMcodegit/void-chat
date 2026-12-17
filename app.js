@@ -12,7 +12,7 @@
     messages: []
   };
 
-  const nickname = `Visitante-${randomCode(4)}`;
+  const nickname = `Guest-${randomCode(4)}`;
   $("nickname").textContent = nickname;
 
   function randomCode(length) {
@@ -40,7 +40,7 @@
 
   function setBusy(button, busy, label) {
     button.disabled = busy;
-    if (label) button.textContent = busy ? "Processando..." : label;
+    if (label) button.textContent = busy ? "Working..." : label;
   }
 
   function parseFingerprint(sdp) {
@@ -70,10 +70,10 @@
     $("messageInput").disabled = !canSend;
     $("sendBtn").disabled = !canSend;
     $("messageInput").placeholder = !open
-      ? "Aguardando conexão..."
+      ? "Waiting for connection..."
       : !state.verified
-        ? "Verifique a impressão digital primeiro..."
-        : "Escreva uma mensagem...";
+        ? "Verify the fingerprint first..."
+        : "Type a message...";
   }
 
   function addMessage(text, mine, sender) {
@@ -92,7 +92,7 @@
     body.textContent = text;
 
     const time = document.createElement("time");
-    time.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    time.textContent = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 
     item.append(author, body, time);
     $("messages").append(item);
@@ -103,22 +103,22 @@
   function attachChannel(channel) {
     state.channel = channel;
     channel.onopen = () => {
-      setStatus("Canal conectado", true);
+      setStatus("Channel connected", true);
       updateComposer();
     };
     channel.onclose = () => {
-      setStatus("Conexão encerrada", false);
+      setStatus("Connection closed", false);
       updateComposer();
     };
-    channel.onerror = () => showError("O canal de comunicação apresentou um erro.");
+    channel.onerror = () => showError("The communication channel encountered an error.");
     channel.onmessage = (event) => {
       try {
         const payload = JSON.parse(event.data);
         if (payload && payload.type === "message" && typeof payload.text === "string") {
-          addMessage(payload.text, false, "Participante");
+          addMessage(payload.text, false, "Peer");
         }
       } catch {
-        showError("Foi recebida uma mensagem em formato inválido.");
+        showError("An invalid message format was received.");
       }
     };
     updateComposer();
@@ -126,19 +126,19 @@
 
   function createPeerConnection() {
     if (!("RTCPeerConnection" in window)) {
-      throw new Error("Este navegador não oferece suporte a WebRTC.");
+      throw new Error("This browser does not support WebRTC.");
     }
-    // Sem servidores ICE: nenhuma consulta a STUN/TURN.
+    // No ICE servers: no STUN/TURN lookups are made.
     const pc = new RTCPeerConnection({ iceServers: [], iceCandidatePoolSize: 0 });
     state.pc = pc;
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") {
-        setStatus("Falha na conexão", false);
-        showError("A conexão direta falhou. A rede pode exigir STUN/TURN, que este projeto não utiliza.");
+        setStatus("Connection failed", false);
+        showError("The direct connection failed. This network may require STUN/TURN, which this project does not use.");
       } else if (pc.connectionState === "disconnected") {
-        setStatus("Conexão interrompida", false);
+        setStatus("Connection interrupted", false);
       } else if (pc.connectionState === "closed") {
-        setStatus("Desconectado", false);
+        setStatus("Disconnected", false);
       }
     };
     pc.ondatachannel = (event) => attachChannel(event.channel);
@@ -150,7 +150,7 @@
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
         cleanup();
-        reject(new Error("A coleta de candidatos de rede demorou demais. Tente novamente."));
+        reject(new Error("Gathering network candidates took too long. Please try again."));
       }, 25000);
       function done() {
         if (pc.iceGatheringState === "complete") {
@@ -179,11 +179,11 @@
   function decodeDescription(raw, expectedType) {
     let data;
     try { data = JSON.parse(raw); }
-    catch { throw new Error("Código inválido. Cole o conteúdo JSON completo, sem alterações."); }
+    catch { throw new Error("Invalid code. Paste the complete JSON content without changes."); }
     if (!data || data.app !== "VOID" || data.version !== 1 ||
         data.type !== expectedType || typeof data.sdp !== "string" ||
         !data.sdp.includes("a=fingerprint:sha-256")) {
-      throw new Error(`Código VOID inválido ou incompatível. Era esperado um código do tipo "${expectedType}".`);
+      throw new Error(`Invalid or incompatible VOID code. Expected a code of type "${expectedType}".`);
     }
     return { type: data.type, sdp: data.sdp };
   }
@@ -199,18 +199,18 @@
       attachChannel(pc.createDataChannel("void-chat", { ordered: true }));
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      setStatus("Preparando convite...");
+      setStatus("Preparing invitation...");
       await waitForIceGathering(pc);
       $("offerOutput").value = encodeDescription(pc.localDescription);
       state.localFingerprint = parseFingerprint(pc.localDescription.sdp);
       refreshFingerprints();
       $("copyOfferBtn").disabled = false;
       $("acceptAnswerBtn").disabled = false;
-      setStatus("Convite pronto", false);
+      setStatus("Invitation ready", false);
     } catch (error) {
-      showError(error.message || "Não foi possível criar o convite.");
+      showError(error.message || "Could not create the invitation.");
     } finally {
-      setBusy(button, false, "Gerar convite ↗");
+      setBusy(button, false, "Generate invitation ↗");
     }
   }
 
@@ -227,17 +227,17 @@
       state.remoteFingerprint = parseFingerprint(offer.sdp);
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-      setStatus("Preparando resposta...");
+      setStatus("Preparing response...");
       await waitForIceGathering(pc);
       $("answerOutput").value = encodeDescription(pc.localDescription);
       state.localFingerprint = parseFingerprint(pc.localDescription.sdp);
       refreshFingerprints();
       $("copyAnswerBtn").disabled = false;
-      setStatus("Resposta pronta", false);
+      setStatus("Response ready", false);
     } catch (error) {
-      showError(error.message || "Não foi possível criar a resposta.");
+      showError(error.message || "Could not create the response.");
     } finally {
-      setBusy(button, false, "Gerar resposta");
+      setBusy(button, false, "Generate response");
     }
   }
 
@@ -247,17 +247,17 @@
     setBusy(button, true);
     try {
       if (!state.pc || state.role !== "initiator") {
-        throw new Error("Gere um convite antes de importar a resposta.");
+        throw new Error("Generate an invitation before importing a response.");
       }
       const answer = decodeDescription($("answerInput").value.trim(), "answer");
       await state.pc.setRemoteDescription(answer);
       state.remoteFingerprint = parseFingerprint(answer.sdp);
       refreshFingerprints();
-      setStatus("Negociando conexão...");
+      setStatus("Negotiating connection...");
     } catch (error) {
-      showError(error.message || "Não foi possível aceitar a resposta.");
+      showError(error.message || "Could not accept the response.");
     } finally {
-      setBusy(button, false, "Conectar");
+      setBusy(button, false, "Connect");
     }
   }
 
@@ -265,10 +265,10 @@
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = "Copiado ✓";
+      button.textContent = "Copied ✓";
       setTimeout(() => { button.textContent = originalLabel; }, 1600);
     } catch {
-      showError("Não foi possível acessar a área de transferência. Selecione e copie o texto manualmente.");
+      showError("Clipboard access failed. Select and copy the text manually.");
     }
   }
 
@@ -288,8 +288,8 @@
     state.verified = false;
     $("verifyCheck").checked = false;
     $("verifyCheck").disabled = true;
-    $("localFingerprint").textContent = "Disponível após gerar o convite ou resposta.";
-    $("remoteFingerprint").textContent = "Disponível após importar o código da outra pessoa.";
+    $("localFingerprint").textContent = "Available after creating an invitation or response.";
+    $("remoteFingerprint").textContent = "Available after importing the other person’s code.";
     $("copyFingerprintBtn").disabled = true;
     if (clearCodes) {
       $("offerOutput").value = "";
@@ -300,7 +300,7 @@
       $("copyAnswerBtn").disabled = true;
       $("acceptAnswerBtn").disabled = true;
     }
-    setStatus("Desconectado", false);
+    setStatus("Disconnected", false);
     updateComposer();
   }
 
@@ -324,9 +324,9 @@
   $("createOfferBtn").addEventListener("click", createOffer);
   $("createAnswerBtn").addEventListener("click", createAnswer);
   $("acceptAnswerBtn").addEventListener("click", acceptAnswer);
-  $("copyOfferBtn").addEventListener("click", () => copyText($("offerOutput").value, $("copyOfferBtn"), "Copiar convite"));
-  $("copyAnswerBtn").addEventListener("click", () => copyText($("answerOutput").value, $("copyAnswerBtn"), "Copiar resposta"));
-  $("copyFingerprintBtn").addEventListener("click", () => copyText(state.localFingerprint, $("copyFingerprintBtn"), "Copiar impressão digital"));
+  $("copyOfferBtn").addEventListener("click", () => copyText($("offerOutput").value, $("copyOfferBtn"), "Copy invitation"));
+  $("copyAnswerBtn").addEventListener("click", () => copyText($("answerOutput").value, $("copyAnswerBtn"), "Copy response"));
+  $("copyFingerprintBtn").addEventListener("click", () => copyText(state.localFingerprint, $("copyFingerprintBtn"), "Copy fingerprint"));
   $("verifyCheck").addEventListener("change", updateVerification);
 
   $("messageForm").addEventListener("submit", (event) => {
@@ -338,15 +338,15 @@
       addMessage(text, true, nickname);
       $("messageInput").value = "";
     } catch {
-      showError("Não foi possível enviar a mensagem.");
+      showError("Could not send the message.");
     }
   });
 
   $("clearBtn").addEventListener("click", () => {
     state.messages = [];
-    $("messages").innerHTML = '<div class="empty-state"><span>◇</span><strong>Nenhuma mensagem ainda</strong><p>O histórico local foi limpo.</p></div>';
+    $("messages").innerHTML = '<div class="empty-state"><span>◇</span><strong>No messages yet</strong><p>Local chat history cleared.</p></div>';
   });
 
   window.addEventListener("beforeunload", () => closeConnection(true));
-  setStatus("Desconectado", false);
+  setStatus("Disconnected", false);
 })();

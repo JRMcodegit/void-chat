@@ -1,19 +1,19 @@
 # VOID — Anonymous P2P Chat
 
-Protótipo de chat entre dois navegadores usando somente HTML, CSS, JavaScript e APIs nativas do navegador.
+A browser-to-browser chat prototype built with HTML, CSS, JavaScript, and native browser APIs.
 
-## O que este projeto faz
+## Features
 
-- Conexão direta via WebRTC DataChannel.
-- Sinalização manual por troca de códigos JSON (oferta e resposta).
-- Nenhum servidor de sinalização.
-- Nenhum servidor STUN ou TURN configurado.
-- Nenhum banco de dados ou armazenamento persistente.
-- Mensagens mantidas apenas na memória da página.
-- Criptografia de transporte DTLS fornecida pelo WebRTC.
-- Verificação manual da impressão digital do certificado remoto antes de liberar o envio de mensagens.
+- Direct communication through a WebRTC DataChannel.
+- Manual signaling by exchanging JSON offer and answer codes.
+- No signaling server.
+- No STUN or TURN servers configured.
+- No database or persistent message storage.
+- Messages are kept only in the page’s memory.
+- WebRTC transport encryption through DTLS.
+- Manual fingerprint comparison before the message composer is enabled.
 
-## Estrutura
+## Project structure
 
 ```text
 void-chat/
@@ -23,54 +23,54 @@ void-chat/
 └── README.md
 ```
 
-## Como executar
+## Run locally
 
-WebRTC e Clipboard API funcionam em contextos seguros. Use `localhost` durante o desenvolvimento ou publique os três arquivos em uma hospedagem estática com HTTPS.
+WebRTC and the Clipboard API require a secure context. Use `localhost` during development or host the three files on a static HTTPS website.
 
-No VS Code, você pode abrir a pasta e usar uma extensão de servidor local que já tenha instalada. Não é necessário compilar ou instalar dependências do projeto.
+Open the folder in VS Code and run it with a local development server you already have available. The project itself requires no installation, build step, or package manager.
 
-Também é possível abrir `index.html` diretamente para visualizar a interface, mas algumas APIs podem não funcionar corretamente em `file://`.
+You can also open `index.html` directly to preview the interface, but some browser APIs may not work correctly under `file://`.
 
-## Como conectar duas pessoas
+## Connect two people
 
-### Pessoa A — inicia
+### Person A — starts the conversation
 
-1. Abra o site.
-2. Em **Iniciar conversa**, clique em **Gerar convite**.
-3. Copie o JSON completo e envie à pessoa B por um canal separado.
+1. Open the website.
+2. Under **Start a conversation**, select **Generate invitation**.
+3. Copy the complete JSON code and send it to Person B through a separate channel.
 
-### Pessoa B — responde
+### Person B — responds
 
-1. Abra o mesmo site.
-2. Em **Entrar em conversa**, cole o convite.
-3. Clique em **Gerar resposta**.
-4. Copie o JSON completo e envie de volta à pessoa A.
+1. Open the same website.
+2. Under **Join a conversation**, paste the invitation.
+3. Select **Generate response**.
+4. Copy the complete JSON response and send it back to Person A.
 
-### Pessoa A — conclui
+### Person A — completes the connection
 
-1. Cole a resposta recebida.
-2. Clique em **Conectar**.
-3. Aguarde o estado do canal mudar para conectado.
+1. Paste the response you received.
+2. Select **Connect**.
+3. Wait until the channel status changes to connected.
 
-### As duas pessoas — verificam
+### Both people — verify the connection
 
-1. Cada pessoa copia sua própria impressão digital.
-2. Troquem as impressões digitais por um canal independente e confiável (por exemplo, uma chamada de voz).
-3. Compare a impressão digital recebida com a impressão digital do participante exibida na página.
-4. Marque a caixa de verificação somente se a comparação estiver correta.
+1. Each person copies their own fingerprint.
+2. Exchange fingerprints through an independent, trusted channel (for example, a voice call).
+3. Compare the peer fingerprint displayed in your chat with the fingerprint the other person reads from their own screen.
+4. Enable the verification checkbox only after the fingerprints match.
 
-O envio de mensagens fica bloqueado até essa confirmação manual.
+Sending messages remains disabled until this manual confirmation is checked.
 
-## Limitações e modelo de segurança
+## Privacy and security limitations
 
-- **Não existe anonimato absoluto.** O navegador e a rede continuam sujeitos a metadados, observação pelo provedor de internet, telemetria do navegador e outros riscos.
-- **P2P pode expor informações de rede.** Sem STUN/TURN, o projeto evita buscar candidatos reflexivos nesses serviços, mas candidatos locais ainda podem revelar informações de rede ao par. O comportamento de mascaramento por mDNS varia entre navegadores.
-- **Conectividade limitada.** Redes com NAT restritivo, CGNAT, firewall ou políticas corporativas podem impedir a conexão sem STUN/TURN.
-- **Verificação manual é essencial.** DTLS criptografa o canal, mas a troca de oferta/resposta não autentica por si só a identidade da outra pessoa. Compare as impressões digitais por um canal independente.
-- **Sem histórico.** Recarregar ou fechar a página apaga as mensagens exibidas. O navegador e o sistema operacional ainda podem manter dados fora do controle da aplicação.
-- **Sem proteção contra o próprio participante.** O destinatário pode copiar, fotografar ou registrar mensagens.
-- **Sem auditoria de segurança.** Este é um protótipo inicial, não um produto auditado para comunicações de alto risco.
+- **Absolute anonymity is not guaranteed.** Browsers and networks can still expose metadata to internet providers, network operators, browser vendors, and other parties.
+- **Peer-to-peer connections can expose network information.** This project does not query STUN or TURN services, but local ICE candidates may still reveal network information to the peer. mDNS address obfuscation varies by browser and configuration.
+- **Connectivity is limited.** NAT, carrier-grade NAT (CGNAT), firewalls, and corporate network policies may prevent a direct connection without STUN or TURN.
+- **Manual verification matters.** DTLS encrypts the channel, but exchanging offer and answer codes does not, by itself, authenticate the other person’s identity. Compare fingerprints through an independent trusted channel.
+- **No message history is retained by the app.** Reloading or closing the page clears the messages displayed in the interface. This does not control browser, operating-system, screen-capture, or network-level records outside the app.
+- **The other participant can record messages.** They can copy, photograph, or otherwise preserve anything displayed to them.
+- **Not security-audited.** This is an early prototype, not an audited product for high-risk communications.
 
-## Dependências
+## External dependencies
 
-Nenhuma biblioteca JavaScript, framework, backend, banco de dados, API externa, STUN ou TURN.
+None. The project does not load third-party JavaScript, frameworks, external APIs, web fonts, backend services, databases, STUN servers, or TURN servers.
