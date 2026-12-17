@@ -1,6 +1,35 @@
 (() => {
   "use strict";
 
+
+  // WebRTC ICE configuration
+  const ICE_SERVERS = [
+    // Public STUN server (for testing)
+    {
+      urls: "stun:stun.l.google.com:19302"
+    },
+
+    // TURN over UDP
+    {
+      urls: "turn:YOUR_TURN_SERVER:3478?transport=udp",
+      username: "YOUR_TURN_USERNAME",
+      credential: "YOUR_TURN_PASSWORD"
+    },
+
+    // TURN over TCP
+    {
+      urls: "turn:YOUR_TURN_SERVER:3478?transport=tcp",
+      username: "YOUR_TURN_USERNAME",
+      credential: "YOUR_TURN_PASSWORD"
+    },
+
+    // TURN over TLS
+    {
+      urls: "turns:YOUR_TURN_SERVER:5349?transport=tcp",
+      username: "YOUR_TURN_USERNAME",
+      credential: "YOUR_TURN_PASSWORD"
+    }
+  ];
   const $ = (id) => document.getElementById(id);
   const state = {
     pc: null,
@@ -129,7 +158,8 @@
       throw new Error("This browser does not support WebRTC.");
     }
     // No ICE servers: no STUN/TURN lookups are made.
-    const pc = new RTCPeerConnection({ iceServers: [], iceCandidatePoolSize: 0 });
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS,
+      iceTransportPolicy: "all", iceCandidatePoolSize: 0 });
     state.pc = pc;
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") {
@@ -181,8 +211,8 @@
     try { data = JSON.parse(raw); }
     catch { throw new Error("Invalid code. Paste the complete JSON content without changes."); }
     if (!data || data.app !== "VOID" || data.version !== 1 ||
-        data.type !== expectedType || typeof data.sdp !== "string" ||
-        !data.sdp.includes("a=fingerprint:sha-256")) {
+      data.type !== expectedType || typeof data.sdp !== "string" ||
+      !data.sdp.includes("a=fingerprint:sha-256")) {
       throw new Error(`Invalid or incompatible VOID code. Expected a code of type "${expectedType}".`);
     }
     return { type: data.type, sdp: data.sdp };
@@ -275,11 +305,11 @@
   function closeConnection(clearCodes = true) {
     if (state.channel) {
       state.channel.onopen = state.channel.onclose = state.channel.onmessage = null;
-      try { state.channel.close(); } catch {}
+      try { state.channel.close(); } catch { }
     }
     if (state.pc) {
       state.pc.onconnectionstatechange = null;
-      try { state.pc.close(); } catch {}
+      try { state.pc.close(); } catch { }
     }
     state.channel = null;
     state.pc = null;
