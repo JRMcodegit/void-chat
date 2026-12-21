@@ -130,6 +130,17 @@
   }
 
   function attachChannel(channel) {
+    channel.addEventListener("open", () => {
+  console.log("[VOID] DataChannel OPEN");
+});
+
+channel.addEventListener("close", () => {
+  console.log("[VOID] DataChannel CLOSED");
+});
+
+channel.addEventListener("error", (event) => {
+  console.error("[VOID] DataChannel ERROR:", event);
+});
     state.channel = channel;
     channel.onopen = () => {
       setStatus("Channel connected", true);
@@ -158,8 +169,10 @@
       throw new Error("This browser does not support WebRTC.");
     }
     // No ICE servers: no STUN/TURN lookups are made.
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS,
-      iceTransportPolicy: "relay", iceCandidatePoolSize: 0 });
+    const pc = new RTCPeerConnection({
+      iceServers: ICE_SERVERS,
+      iceTransportPolicy: "relay", iceCandidatePoolSize: 0
+    });
     state.pc = pc;
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") {
@@ -226,6 +239,35 @@
       closeConnection(false);
       state.role = "initiator";
       const pc = createPeerConnection();
+      const pc = new RTCPeerConnection({
+  iceServers: ICE_SERVERS,
+  iceTransportPolicy: "all",
+  iceCandidatePoolSize: 0
+});
+// WebRTC connection diagnostics
+pc.addEventListener("signalingstatechange", () => {
+  console.log("[VOID] Signaling:", pc.signalingState);
+});
+
+pc.addEventListener("iceconnectionstatechange", () => {
+  console.log("[VOID] ICE:", pc.iceConnectionState);
+});
+
+pc.addEventListener("connectionstatechange", () => {
+  console.log("[VOID] Connection:", pc.connectionState);
+});
+
+pc.addEventListener("icegatheringstatechange", () => {
+  console.log("[VOID] ICE Gathering:", pc.iceGatheringState);
+});
+
+pc.addEventListener("icecandidateerror", (event) => {
+  console.error("[VOID] ICE Candidate Error:", {
+    url: event.url,
+    code: event.errorCode,
+    text: event.errorText
+  });
+});
       attachChannel(pc.createDataChannel("void-chat", { ordered: true }));
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
