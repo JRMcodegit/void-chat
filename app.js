@@ -159,7 +159,7 @@
     }
     // No ICE servers: no STUN/TURN lookups are made.
     const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS,
-      iceTransportPolicy: "all", iceCandidatePoolSize: 0 });
+      iceTransportPolicy: "relay", iceCandidatePoolSize: 0 });
     state.pc = pc;
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") {
