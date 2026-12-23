@@ -1,16 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Permite mostrar acentos e símbolos -->
   <meta charset="utf-8">
+  <!-- Ajusta a página ao tamanho da tela -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Cor da barra do navegador no celular -->
   <meta name="theme-color" content="#10131b">
+  <!-- Resumo da página para buscadores -->
   <meta name="description" content="VOID — anonymous P2P chat, with no accounts and no message storage.">
+  <!-- Nome que aparece na aba -->
   <title>VOID — Anonymous P2P Chat</title>
+  <!-- Liga o arquivo de aparência (cores e tamanhos) -->
   <link rel="stylesheet" href="style.css">
+  <!-- Liga o arquivo que faz tudo funcionar -->
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="shell">
+    <!-- TOPO: nome do app e status da conexão -->
     <header class="topbar">
       <a class="brand" href="#" aria-label="VOID home">
         <span class="brand-mark">V</span>
@@ -23,12 +31,14 @@
     </header>
 
     <main>
+      <!-- APRESENTAÇÃO (textos atualizados) -->
       <section class="intro">
-        <div class="eyebrow"><span></span> NO ACCOUNTS · NO SERVER · NO MESSAGE HISTORY</div>
+        <div class="eyebrow"><span></span> NO ACCOUNTS · NO CHAT SERVER · NO MESSAGE HISTORY</div>
         <h1>Talk without leaving<br><em>traces in the app.</em></h1>
-        <p>A direct connection between two browsers. Your messages stay only in this page’s memory.</p>
+        <p>A peer-to-peer connection between two browsers, direct when your networks allow it. The app keeps messages only in this page’s memory.</p>
       </section>
 
+      <!-- PASSO 1: conectar as duas pessoas -->
       <section class="connection-card panel">
         <div class="section-heading">
           <div>
@@ -43,6 +53,7 @@
           <button class="role-tab" id="responderTab" role="tab" aria-selected="false">Join a conversation</button>
         </div>
 
+        <!-- Tela da pessoa A (quem convida) -->
         <div id="initiatorPanel" class="role-panel">
           <div class="instruction">
             <span class="number">A</span>
@@ -59,6 +70,7 @@
           <button id="acceptAnswerBtn" class="button button-primary" disabled>Connect</button>
         </div>
 
+        <!-- Tela da pessoa B (quem aceita) -->
         <div id="responderPanel" class="role-panel hidden">
           <div class="instruction">
             <span class="number">B</span>
@@ -72,10 +84,13 @@
           <button id="copyAnswerBtn" class="button button-secondary" disabled>Copy response</button>
         </div>
 
+        <!-- Caixa de erros (escondida até algo dar errado) -->
         <div id="errorBox" class="error-box hidden" role="alert"></div>
-        <div class="connection-note"><span>i</span><p>No STUN or TURN servers are used. This reduces dependencies, but some networks and internet providers may block direct connections.</p></div>
+        <!-- ATUALIZADO: aviso sobre STUN e TURN -->
+        <div class="connection-note"><span>i</span><p>A public Google STUN server helps each browser find its network address. If a TURN server is configured, it may relay your encrypted traffic. Without TURN, some networks may block the connection.</p></div>
       </section>
 
+      <!-- PASSO 2: conferir se é a pessoa certa -->
       <section class="fingerprint-card panel">
         <div class="section-heading">
           <div><span class="step-label">02 / AUTHENTICITY</span><h2>Verify the connection</h2></div>
@@ -98,6 +113,7 @@
         <p class="tiny-warning">Verification is manual. Without it, there is no protection against an intermediary replacing the codes while they are being exchanged.</p>
       </section>
 
+      <!-- PASSO 3: o bate-papo -->
       <section class="chat-card panel">
         <div class="section-heading">
           <div><span class="step-label">03 / CHAT</span><h2>Messages</h2></div>
@@ -120,13 +136,15 @@
         </div>
       </section>
 
+      <!-- Resumo de privacidade (cartão do meio atualizado) -->
       <section class="privacy-strip">
         <div><span class="privacy-icon">◈</span><strong>No persistent storage</strong><small>Messages disappear when you close or reload the page.</small></div>
-        <div><span class="privacy-icon">↔</span><strong>Direct connection</strong><small>Chat messages do not pass through a chat server.</small></div>
+        <div><span class="privacy-icon">↔</span><strong>Peer-to-peer</strong><small>No chat server. A TURN relay may forward encrypted data.</small></div>
         <div><span class="privacy-icon">⌑</span><strong>WebRTC encryption</strong><small>The DataChannel uses DTLS for transport encryption.</small></div>
       </section>
     </main>
 
+    <!-- RODAPÉ -->
     <footer>
       <span>VOID CHAT <span class="footer-sep">/</span> P2P PROTOTYPE</span>
       <span>Built with HTML, CSS and JavaScript.</span>
