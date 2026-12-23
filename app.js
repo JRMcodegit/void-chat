@@ -4,20 +4,20 @@
 
   // ===== CONFIGURAÇÃO DA CONEXÃO =====
   // Troque estes 3 textos somente se você tiver um servidor TURN próprio (Coturn).
-  const TURN_HOST = "YOUR_TURN_SERVER";         // Endereço do seu servidor
-  const TURN_USERNAME = "YOUR_TURN_USERNAME";   // Usuário do servidor
-  const TURN_CREDENTIAL = "YOUR_TURN_PASSWORD"; // Senha do servidor
+  const TURN_HOST = "143.255.184.166";         // Endereço do seu servidor
+  const TURN_USERNAME = "void-test";   // Usuário do servidor
+  const TURN_CREDENTIAL = "crocodileonair"; // Senha do servidor
 
   // STUN: um "espelho" que mostra ao navegador qual é o endereço dele na internet.
   const ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }]; // STUN público, para testes
 
   // TURN: um "carteiro" que repassa os dados. Só entra se você preencheu o endereço acima.
-  if (TURN_HOST !== "YOUR_TURN_SERVER") {
+  if (TURN_HOST !== "143.255.184.166") {
     ICE_SERVERS.push({ // Coloca o seu servidor na lista
       urls: [
         `turn:${TURN_HOST}:3478?transport=udp`, // Caminho rápido (UDP)
         `turn:${TURN_HOST}:3478?transport=tcp`, // Caminho alternativo (TCP)
-        `turns:${TURN_HOST}:5349?transport=tcp` // Caminho protegido (TLS)
+        
       ],
       username: TURN_USERNAME,    // Usuário
       credential: TURN_CREDENTIAL // Senha
