@@ -278,7 +278,7 @@
     // Cria a conexão com STUN e TURN.
     const pc = new RTCPeerConnection({
       iceServers,
-      iceTransportPolicy: "relay",
+      iceTransportPolicy: "all",
       iceCandidatePoolSize: 0
     });
 
@@ -302,20 +302,11 @@
     });
 
     pc.addEventListener("icecandidateerror", (event) => {
-  const details = {
+  console.error("[VOID] ICE Candidate Error:", {
     url: event.url || "Unknown",
     code: event.errorCode,
     text: event.errorText || "No description"
-  };
-
-  console.error("[VOID] ICE Candidate Error:", details);
-
-  showError(
-    `ICE Server Error\n` +
-    `URL: ${details.url}\n` +
-    `Code: ${details.code}\n` +
-    `Details: ${details.text}`
-  );
+  });
 });
 
     pc.onconnectionstatechange = () => {
