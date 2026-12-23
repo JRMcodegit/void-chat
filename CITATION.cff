@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "VOID — Private Peer-to-Peer Chat"
+type: software
+authors:
+  - name: "JRMcodegit"
+    orcid: "https://orcid.org/0009-0005-8463-7301"
+version: "0.1.0"
+date-released: "2026-12-23"
+repository-code: "https://github.com/JRMcodegit/void-chat"
+url: "https://jrmcodegit.github.io/void-chat/"
+abstract: >-
+  Experimental browser-based one-to-one text chat using WebRTC DataChannels,
+  manual offer-and-answer exchange, DTLS transport encryption, and TURN relay
+  infrastructure. The project is experimental and does not claim anonymity
+  or independently audited security.
+keywords:
+  - WebRTC
+  - peer-to-peer
+  - chat
+  - JavaScript
+  - web application
