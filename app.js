@@ -2,35 +2,31 @@
   "use strict";
 
 
-  // WebRTC ICE configuration
-  const ICE_SERVERS = [
-    // Public STUN server (for testing)
-    {
-      urls: "stun:stun.l.google.com:19302"
-    },
+  // ===== CONFIGURAÇÃO DA CONEXÃO =====
+  // Troque estes 3 textos somente se você tiver um servidor TURN próprio (Coturn).
+  const TURN_HOST = "YOUR_TURN_SERVER";         // Endereço do seu servidor
+  const TURN_USERNAME = "YOUR_TURN_USERNAME";   // Usuário do servidor
+  const TURN_CREDENTIAL = "YOUR_TURN_PASSWORD"; // Senha do servidor
 
-    // TURN over UDP
-    {
-      urls: "turn:YOUR_TURN_SERVER:3478?transport=udp",
-      username: "YOUR_TURN_USERNAME",
-      credential: "YOUR_TURN_PASSWORD"
-    },
+  // STUN: um "espelho" que mostra ao navegador qual é o endereço dele na internet.
+  const ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }]; // STUN público, para testes
 
-    // TURN over TCP
-    {
-      urls: "turn:YOUR_TURN_SERVER:3478?transport=tcp",
-      username: "YOUR_TURN_USERNAME",
-      credential: "YOUR_TURN_PASSWORD"
-    },
+  // TURN: um "carteiro" que repassa os dados. Só entra se você preencheu o endereço acima.
+  if (TURN_HOST !== "YOUR_TURN_SERVER") {
+    ICE_SERVERS.push({ // Coloca o seu servidor na lista
+      urls: [
+        `turn:${TURN_HOST}:3478?transport=udp`, // Caminho rápido (UDP)
+        `turn:${TURN_HOST}:3478?transport=tcp`, // Caminho alternativo (TCP)
+        `turns:${TURN_HOST}:5349?transport=tcp` // Caminho protegido (TLS)
+      ],
+      username: TURN_USERNAME,    // Usuário
+      credential: TURN_CREDENTIAL // Senha
+    });
+  }
 
-    // TURN over TLS
-    {
-      urls: "turns:YOUR_TURN_SERVER:5349?transport=tcp",
-      username: "YOUR_TURN_USERNAME",
-      credential: "YOUR_TURN_PASSWORD"
-    }
-  ];
+  // Atalho para achar um elemento da página pelo "nome" (id).
   const $ = (id) => document.getElementById(id);
+  // A "memória" do programa enquanto a página está aberta.
   const state = {
     pc: null,
     channel: null,
@@ -44,6 +40,7 @@
   const nickname = `Guest-${randomCode(4)}`;
   $("nickname").textContent = nickname;
 
+  // Sorteia letras e números para o apelido.
   function randomCode(length) {
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const bytes = new Uint8Array(length);
@@ -51,32 +48,39 @@
     return Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
   }
 
+  // Mostra na tela se está conectado ou não.
   function setStatus(text, connected = false) {
     $("connectionStatus").textContent = text;
     $("statusDot").classList.toggle("connected", connected);
     $("peerState").textContent = text;
   }
 
+  // Mostra uma mensagem de erro.
   function showError(message) {
     $("errorBox").textContent = message;
     $("errorBox").classList.remove("hidden");
   }
 
+  // Esconde a mensagem de erro.
   function clearError() {
     $("errorBox").textContent = "";
     $("errorBox").classList.add("hidden");
   }
 
+  // Trava o botão enquanto trabalha e destrava no final.
   function setBusy(button, busy, label) {
-    button.disabled = busy;
-    if (label) button.textContent = busy ? "Working..." : label;
+    button.disabled = busy; // true = botão travado
+    if (busy) button.textContent = "Working..."; // CORRIGIDO: agora o aviso aparece
+    else if (label) button.textContent = label;  // Devolve o texto original
   }
 
+  // Pega a "impressão digital" de segurança dentro do código.
   function parseFingerprint(sdp) {
     const match = sdp && sdp.match(/^a=fingerprint:sha-256\s+(.+)$/mi);
     return match ? match[1].trim().toUpperCase().replace(/:/g, " · ") : "";
   }
 
+  // Escreve as impressões digitais na tela.
   function refreshFingerprints() {
     if (state.localFingerprint) {
       $("localFingerprint").textContent = state.localFingerprint;
@@ -88,11 +92,13 @@
     }
   }
 
+  // Roda quando você marca a caixinha de verificação.
   function updateVerification() {
     state.verified = $("verifyCheck").checked;
     updateComposer();
   }
 
+  // Libera ou bloqueia o campo de mensagem.
   function updateComposer() {
     const open = state.channel && state.channel.readyState === "open";
     const canSend = Boolean(open && state.verified);
@@ -105,6 +111,7 @@
         : "Type a message...";
   }
 
+  // Desenha um balão de mensagem no chat.
   function addMessage(text, mine, sender) {
     const empty = $("messages").querySelector(".empty-state");
     if (empty) empty.remove();
@@ -129,28 +136,23 @@
     state.messages.push({ text, mine, sender, at: Date.now() });
   }
 
+  // Prepara o "canal": o tubo por onde as mensagens passam.
   function attachChannel(channel) {
-    channel.addEventListener("open", () => {
-  console.log("[VOID] DataChannel OPEN");
-});
-
-channel.addEventListener("close", () => {
-  console.log("[VOID] DataChannel CLOSED");
-});
-
-channel.addEventListener("error", (event) => {
-  console.error("[VOID] DataChannel ERROR:", event);
-});
     state.channel = channel;
     channel.onopen = () => {
+      console.log("[VOID] DataChannel OPEN"); // Anota no Console
       setStatus("Channel connected", true);
       updateComposer();
     };
     channel.onclose = () => {
+      console.log("[VOID] DataChannel CLOSED"); // Anota no Console
       setStatus("Connection closed", false);
       updateComposer();
     };
-    channel.onerror = () => showError("The communication channel encountered an error.");
+    channel.onerror = (event) => {
+      console.error("[VOID] DataChannel ERROR:", event); // Detalhes técnicos
+      showError("The communication channel encountered an error."); // Aviso na tela
+    };
     channel.onmessage = (event) => {
       try {
         const payload = JSON.parse(event.data);
@@ -164,20 +166,31 @@ channel.addEventListener("error", (event) => {
     updateComposer();
   }
 
+  // Monta a conexão entre os dois navegadores.
   function createPeerConnection() {
     if (!("RTCPeerConnection" in window)) {
       throw new Error("This browser does not support WebRTC.");
     }
-    // No ICE servers: no STUN/TURN lookups are made.
+    // Cria a conexão (pense nela como uma "linha telefônica").
     const pc = new RTCPeerConnection({
-      iceServers: ICE_SERVERS,
-      iceTransportPolicy: "relay", iceCandidatePoolSize: 0
+      iceServers: ICE_SERVERS,   // Os ajudantes definidos no topo do arquivo
+      iceTransportPolicy: "all", // CORRIGIDO: "relay" exigia um TURN funcionando
+      iceCandidatePoolSize: 0    // Não procura caminhos antes da hora
     });
-    state.pc = pc;
+    state.pc = pc; // Guarda a conexão para usar depois
+
+    // "Diário de bordo" no Console (F12), agora para os DOIS participantes.
+    pc.addEventListener("signalingstatechange", () => console.log("[VOID] Signaling:", pc.signalingState));
+    pc.addEventListener("iceconnectionstatechange", () => console.log("[VOID] ICE:", pc.iceConnectionState));
+    pc.addEventListener("connectionstatechange", () => console.log("[VOID] Connection:", pc.connectionState));
+    pc.addEventListener("icegatheringstatechange", () => console.log("[VOID] ICE Gathering:", pc.iceGatheringState));
+    pc.addEventListener("icecandidateerror", (e) => console.error("[VOID] ICE Candidate Error:", e.url, e.errorCode, e.errorText));
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") {
         setStatus("Connection failed", false);
-        showError("The direct connection failed. This network may require STUN/TURN, which this project does not use.");
+        showError("The connection failed. These networks may require a working TURN server.");
+      } else if (pc.connectionState === "connected" && state.channel?.readyState === "open") {
+        setStatus("Channel connected", true); // CORRIGIDO: atualiza o aviso após uma queda rápida
       } else if (pc.connectionState === "disconnected") {
         setStatus("Connection interrupted", false);
       } else if (pc.connectionState === "closed") {
@@ -188,6 +201,7 @@ channel.addEventListener("error", (event) => {
     return pc;
   }
 
+  // Espera o navegador descobrir os caminhos possíveis (até 25 s).
   function waitForIceGathering(pc) {
     if (pc.iceGatheringState === "complete") return Promise.resolve();
     return new Promise((resolve, reject) => {
@@ -210,6 +224,7 @@ channel.addEventListener("error", (event) => {
     });
   }
 
+  // Transforma o convite/resposta em texto para copiar.
   function encodeDescription(description) {
     return JSON.stringify({
       app: "VOID",
@@ -219,6 +234,7 @@ channel.addEventListener("error", (event) => {
     });
   }
 
+  // Lê e confere o texto que você colou.
   function decodeDescription(raw, expectedType) {
     let data;
     try { data = JSON.parse(raw); }
@@ -231,6 +247,7 @@ channel.addEventListener("error", (event) => {
     return { type: data.type, sdp: data.sdp };
   }
 
+  // Pessoa A: cria o convite.
   async function createOffer() {
     clearError();
     const button = $("createOfferBtn");
@@ -238,36 +255,7 @@ channel.addEventListener("error", (event) => {
     try {
       closeConnection(false);
       state.role = "initiator";
-      const pc = createPeerConnection();
-      const pc = new RTCPeerConnection({
-  iceServers: ICE_SERVERS,
-  iceTransportPolicy: "all",
-  iceCandidatePoolSize: 0
-});
-// WebRTC connection diagnostics
-pc.addEventListener("signalingstatechange", () => {
-  console.log("[VOID] Signaling:", pc.signalingState);
-});
-
-pc.addEventListener("iceconnectionstatechange", () => {
-  console.log("[VOID] ICE:", pc.iceConnectionState);
-});
-
-pc.addEventListener("connectionstatechange", () => {
-  console.log("[VOID] Connection:", pc.connectionState);
-});
-
-pc.addEventListener("icegatheringstatechange", () => {
-  console.log("[VOID] ICE Gathering:", pc.iceGatheringState);
-});
-
-pc.addEventListener("icecandidateerror", (event) => {
-  console.error("[VOID] ICE Candidate Error:", {
-    url: event.url,
-    code: event.errorCode,
-    text: event.errorText
-  });
-});
+      const pc = createPeerConnection(); // CORRIGIDO: a conexão é criada uma única vez
       attachChannel(pc.createDataChannel("void-chat", { ordered: true }));
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
@@ -286,6 +274,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     }
   }
 
+  // Pessoa B: cria a resposta ao convite.
   async function createAnswer() {
     clearError();
     const button = $("createAnswerBtn");
@@ -313,6 +302,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     }
   }
 
+  // Pessoa A: aceita a resposta e conecta.
   async function acceptAnswer() {
     clearError();
     const button = $("acceptAnswerBtn");
@@ -320,6 +310,10 @@ pc.addEventListener("icecandidateerror", (event) => {
     try {
       if (!state.pc || state.role !== "initiator") {
         throw new Error("Generate an invitation before importing a response.");
+      }
+      // CORRIGIDO: só aceita a resposta se ainda estivermos esperando por ela.
+      if (state.pc.signalingState !== "have-local-offer") {
+        throw new Error("This response was already applied. Generate a new invitation to try again.");
       }
       const answer = decodeDescription($("answerInput").value.trim(), "answer");
       await state.pc.setRemoteDescription(answer);
@@ -333,6 +327,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     }
   }
 
+  // Copia um texto (como Ctrl+C).
   async function copyText(text, button, originalLabel) {
     if (!text) return;
     try {
@@ -344,6 +339,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     }
   }
 
+  // Desliga a conexão e limpa a tela.
   function closeConnection(clearCodes = true) {
     if (state.channel) {
       state.channel.onopen = state.channel.onclose = state.channel.onmessage = null;
@@ -376,6 +372,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     updateComposer();
   }
 
+  // Troca entre as abas "iniciar" e "entrar".
   $("initiatorTab").addEventListener("click", () => {
     $("initiatorTab").classList.add("active");
     $("responderTab").classList.remove("active");
@@ -393,6 +390,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     $("initiatorPanel").classList.add("hidden");
   });
 
+  // Liga cada botão à sua função.
   $("createOfferBtn").addEventListener("click", createOffer);
   $("createAnswerBtn").addEventListener("click", createAnswer);
   $("acceptAnswerBtn").addEventListener("click", acceptAnswer);
@@ -401,6 +399,7 @@ pc.addEventListener("icecandidateerror", (event) => {
   $("copyFingerprintBtn").addEventListener("click", () => copyText(state.localFingerprint, $("copyFingerprintBtn"), "Copy fingerprint"));
   $("verifyCheck").addEventListener("change", updateVerification);
 
+  // Envia a mensagem digitada.
   $("messageForm").addEventListener("submit", (event) => {
     event.preventDefault();
     const text = $("messageInput").value.trim();
@@ -414,6 +413,7 @@ pc.addEventListener("icecandidateerror", (event) => {
     }
   });
 
+  // Limpa o histórico só na sua tela.
   $("clearBtn").addEventListener("click", () => {
     state.messages = [];
     $("messages").innerHTML = '<div class="empty-state"><span>◇</span><strong>No messages yet</strong><p>Local chat history cleared.</p></div>';
