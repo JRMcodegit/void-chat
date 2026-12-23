@@ -278,7 +278,7 @@
     // Cria a conexão com STUN e TURN.
     const pc = new RTCPeerConnection({
       iceServers,
-      iceTransportPolicy: "all",
+      iceTransportPolicy: "relay",
       iceCandidatePoolSize: 0
     });
 
