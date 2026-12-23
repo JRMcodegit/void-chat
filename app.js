@@ -302,12 +302,21 @@
     });
 
     pc.addEventListener("icecandidateerror", (event) => {
-      console.error("[VOID] ICE Candidate Error:", {
-        url: event.url,
-        code: event.errorCode,
-        text: event.errorText
-      });
-    });
+  const details = {
+    url: event.url || "Unknown",
+    code: event.errorCode,
+    text: event.errorText || "No description"
+  };
+
+  console.error("[VOID] ICE Candidate Error:", details);
+
+  showError(
+    `ICE Server Error\n` +
+    `URL: ${details.url}\n` +
+    `Code: ${details.code}\n` +
+    `Details: ${details.text}`
+  );
+});
 
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") {
